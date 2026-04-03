@@ -34,10 +34,10 @@ output "vpc_id" {
 # ── IAM ──────────────────────────────────────
 output "adot_collector_role_arn" {
   description = "IAM role ARN for the ADOT Collector (IRSA)"
-  value       = module.iam.adot_collector_role_arn
+  value       = module.iam_irsa.adot_collector_role_arn
 }
 
 output "alb_controller_role_arn" {
   description = "IAM role ARN for the ALB Controller (IRSA)"
-  value       = module.iam.alb_controller_role_arn
+  value       = module.iam_irsa.alb_controller_role_arn
 }

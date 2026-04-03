@@ -70,15 +70,12 @@ module "vpc" {
 # The iam module creates ALL roles in one pass; IRSA roles depend on
 # oidc_provider_arn which comes from the eks module, so we pass
 # placeholder-safe values and rely on Terraform's dependency graph.
+# Bootstrap IAM roles that EKS needs (cluster + node roles). No OIDC dependency.
 module "iam" {
   source = "./modules/iam"
 
-  project_name      = var.project_name
-  cluster_name      = local.cluster_name
-  oidc_provider_arn = module.eks.oidc_provider_arn
-  oidc_provider_url = module.eks.oidc_provider_url
-  aws_region        = var.aws_region
-  tags              = local.common_tags
+  project_name = var.project_name
+  tags         = local.common_tags
 }
 
 module "eks" {
@@ -100,6 +97,16 @@ module "eks" {
   depends_on = [module.vpc, module.iam]
 }
 
+# IRSA roles require OIDC provider from EKS — created after cluster is up.
+module "iam_irsa" {
+  source = "./modules/iam_irsa"
+
+  project_name      = var.project_name
+  oidc_provider_arn = module.eks.oidc_provider_arn
+  oidc_provider_url = module.eks.oidc_provider_url
+  tags              = local.common_tags
+}
+
 # ─────────────────────────────────────────────
 # 3. Add-ons (ALB Controller, ADOT, AMP)
 #    Depends on EKS being ready and IAM IRSA roles
@@ -112,8 +119,8 @@ module "addons" {
   cluster_name            = module.eks.cluster_name
   cluster_endpoint        = module.eks.cluster_endpoint
   cluster_ca_certificate  = module.eks.cluster_ca_certificate
-  adot_collector_role_arn = module.iam.adot_collector_role_arn
-  alb_controller_role_arn = module.iam.alb_controller_role_arn
+  adot_collector_role_arn = module.iam_irsa.adot_collector_role_arn
+  alb_controller_role_arn = module.iam_irsa.alb_controller_role_arn
   vpc_id                  = module.vpc.vpc_id
   tags                    = local.common_tags
 }
