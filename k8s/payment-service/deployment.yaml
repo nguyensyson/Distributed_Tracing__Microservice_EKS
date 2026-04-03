@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: tracing-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+        - name: payment-service
+          image: payment-service:latest
+          ports:
+            - containerPort: 3003
+          env:
+            - name: SERVICE_NAME
+              value: "payment-service"
+            - name: PORT
+              value: "3003"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://adot-collector.tracing-demo.svc.cluster.local:4317"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service.tracing-demo.svc.cluster.local:3004"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3003
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3003
+            initialDelaySeconds: 5
+            periodSeconds: 10
