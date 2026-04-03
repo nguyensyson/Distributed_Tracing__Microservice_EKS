@@ -93,6 +93,12 @@ resource "helm_release" "alb_controller" {
 # Requirement 5.5
 # ─────────────────────────────────────────────
 
+resource "kubernetes_namespace" "tracing_demo" {
+  metadata {
+    name = "tracing-demo"
+  }
+}
+
 # ServiceAccount with IRSA annotation
 resource "kubernetes_service_account" "adot_collector" {
   metadata {
@@ -102,6 +108,8 @@ resource "kubernetes_service_account" "adot_collector" {
       "eks.amazonaws.com/role-arn" = var.adot_collector_role_arn
     }
   }
+
+  depends_on = [kubernetes_namespace.tracing_demo]
 }
 
 # ConfigMap — ADOT Collector pipeline config
@@ -152,6 +160,8 @@ resource "kubernetes_config_map" "adot_collector" {
             exporters: [prometheusremotewrite]
     EOT
   }
+
+  depends_on = [kubernetes_namespace.tracing_demo]
 }
 
 # Deployment
