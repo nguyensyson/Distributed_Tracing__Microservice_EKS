@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: payment-service
-          image: payment-service:latest
+          image: siwson/payment-service:latest
           ports:
             - containerPort: 3003
           env:

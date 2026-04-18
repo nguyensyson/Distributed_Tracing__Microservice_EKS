@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: notification-service
-          image: notification-service:latest
+          image: siwson/notification-service:latest
           ports:
             - containerPort: 3004
           env:
